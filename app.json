@@ -1,0 +1,29 @@
+{
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "env": {
+    "FLASK_ENV": {
+      "description": "Flask environment",
+      "value": "production"
+    },
+    "PYTHONUNBUFFERED": {
+      "description": "Python output to stdout",
+      "value": "true"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "free"
+    }
+  },
+  "name": "breast-cancer-prediction",
+  "repository": "https://github.com/your-username/BreastCancer_Project_UreighoOgheneyoleme_22CG031969",
+  "scripts": {
+    "postdeploy": "python -c 'import model_training; model_training.train_model()'"
+  },
+  "stack": "heroku-22"
+}

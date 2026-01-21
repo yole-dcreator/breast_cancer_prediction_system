@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breast Cancer Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🔬 Breast Cancer Prediction System</h1>
+                <p class="subtitle">Machine Learning-Based Classification Tool</p>
+                <p class="author">By: Ureigho Ogheneyoleme (22CG031969)</p>
+            </div>
+        </header>
+
+        <!-- Disclaimer Section -->
+        <div class="disclaimer">
+            <strong>⚠️ DISCLAIMER:</strong>
+            <p>This system is for <strong>educational purposes only</strong> and is <strong>NOT</strong> intended for medical diagnosis or treatment. Please consult qualified healthcare professionals for medical advice.</p>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Form -->
+            <section class="form-section">
+                <h2>Patient Information & Tumor Characteristics</h2>
+                <form id="predictionForm" class="prediction-form">
+                    <!-- Mean Radius -->
+                    <div class="form-group">
+                        <label for="mean_radius">
+                            Mean Radius
+                            <span class="help-icon" title="Average distance from center to perimeter">❓</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="mean_radius" 
+                            name="mean_radius" 
+                            step="0.1" 
+                            min="0"
+                            placeholder="e.g., 12.5" 
+                            required
+                        >
+                        <small>Units: mm (typical range: 6-35)</small>
+                    </div>
+
+                    <!-- Mean Texture -->
+                    <div class="form-group">
+                        <label for="mean_texture">
+                            Mean Texture
+                            <span class="help-icon" title="Standard deviation of gray-scale values">❓</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="mean_texture" 
+                            name="mean_texture" 
+                            step="0.1" 
+                            min="0"
+                            placeholder="e.g., 18.3" 
+                            required
+                        >
+                        <small>Units: intensity (typical range: 10-40)</small>
+                    </div>
+
+                    <!-- Mean Perimeter -->
+                    <div class="form-group">
+                        <label for="mean_perimeter">
+                            Mean Perimeter
+                            <span class="help-icon" title="Average size of tumor outline">❓</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="mean_perimeter" 
+                            name="mean_perimeter" 
+                            step="0.1" 
+                            min="0"
+                            placeholder="e.g., 80.5" 
+                            required
+                        >
+                        <small>Units: mm (typical range: 40-190)</small>
+                    </div>
+
+                    <!-- Mean Area -->
+                    <div class="form-group">
+                        <label for="mean_area">
+                            Mean Area
+                            <span class="help-icon" title="Size of tumor region">❓</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="mean_area" 
+                            name="mean_area" 
+                            step="0.1" 
+                            min="0"
+                            placeholder="e.g., 490.2" 
+                            required
+                        >
+                        <small>Units: mm² (typical range: 150-2500)</small>
+                    </div>
+
+                    <!-- Mean Smoothness -->
+                    <div class="form-group">
+                        <label for="mean_smoothness">
+                            Mean Smoothness
+                            <span class="help-icon" title="Local variation in radius lengths">❓</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="mean_smoothness" 
+                            name="mean_smoothness" 
+                            step="0.0001" 
+                            min="0"
+                            max="1"
+                            placeholder="e.g., 0.095" 
+                            required
+                        >
+                        <small>Units: ratio (typical range: 0.05-0.15)</small>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="predictBtn">
+                            <span id="btnText">Predict</span>
+                            <span id="spinner" class="hidden">⏳</span>
+                        </button>
+                        <button type="reset" class="btn btn-secondary">Clear</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h2>Prediction Results</h2>
+                
+                <div id="resultContainer" class="result-container">
+                    <div class="result-card diagnosis" id="diagnosisCard">
+                        <h3>Diagnosis</h3>
+                        <p class="result-value" id="diagnosis">--</p>
+                        <p class="result-subtext" id="diagnosisSubtext"></p>
+                    </div>
+
+                    <div class="result-card confidence">
+                        <h3>Confidence Level</h3>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                        <p class="result-value" id="confidence">--</p>
+                    </div>
+
+                    <div class="result-card probabilities">
+                        <h3>Probabilities</h3>
+                        <div class="probability-item">
+                            <span class="prob-label">Malignant</span>
+                            <div class="prob-bar">
+                                <div class="prob-fill malignant" id="probMalignant"></div>
+                            </div>
+                            <span class="prob-value" id="probMalignantValue">--</span>
+                        </div>
+                        <div class="probability-item">
+                            <span class="prob-label">Benign</span>
+                            <div class="prob-bar">
+                                <div class="prob-fill benign" id="probBenign"></div>
+                            </div>
+                            <span class="prob-value" id="probBenignValue">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-footer">
+                    <p><strong>Input Values Used:</strong></p>
+                    <ul id="inputValues"></ul>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="document.getElementById('resultsSection').style.display='none'; document.getElementById('predictionForm').reset();">
+                        Make Another Prediction
+                    </button>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-message">
+                    <h3>❌ Error</h3>
+                    <p id="errorMessage"></p>
+                    <button class="btn btn-secondary" onclick="document.getElementById('errorSection').style.display='none';">
+                        Dismiss
+                    </button>
+                </div>
+            </section>
+
+            <!-- Information Section -->
+            <section class="info-section">
+                <h2>About This System</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>Algorithm</h4>
+                        <p>Support Vector Machine (SVM) with RBF Kernel - optimized for binary classification</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Features</h4>
+                        <p>5 selected features from Wisconsin Breast Cancer Dataset via scikit-learn</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Model Persistence</h4>
+                        <p>Joblib format for efficient model serialization and deployment</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Purpose</h4>
+                        <p>Educational demonstration of machine learning classification</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 Breast Cancer Prediction System. Educational Use Only.</p>
+            <p><small>Dataset: Wisconsin Breast Cancer (Diagnostic) Dataset from UCI Machine Learning Repository</small></p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

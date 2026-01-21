@@ -1,0 +1,16 @@
+# Render.com Deployment Configuration
+
+[buildCommand]
+# Build command to run
+npm install -g gunicorn
+
+[startCommand]
+# Start command for the application
+gunicorn app:app --workers 2 --worker-class sync --timeout 60
+
+[env]
+# Environment variables
+FLASK_ENV=production
+PYTHONUNBUFFERED=true
+
+# Requirements file will be automatically detected as requirements.txt
